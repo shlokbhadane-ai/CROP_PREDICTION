@@ -1,0 +1,26 @@
+{
+    "admin": {
+        "password": "scrypt:32768:8:1$cUfCXP0mpvMaLSgW$7bb2b8c623bd0060edb0df8ef5dd32b639c4ff31494ff92422c1aa617c7f93605c57f72ead5378d7b25a64b92f39bc0e0218deaa125b71edbf7033120be868e2",
+        "email": "admin@cropapp.com"
+    },
+    "rachit": {
+        "password": "scrypt:32768:8:1$RkV4jhaK2a1FSBtn$3b3a16c3e592de63ad4fa8cd57261b03379cc6ece3c3148a0f7b47ec55cfedd476e2ac5942ad866bcec5c5eb789c7e787a1b615aef68ef0621e33f87442276a9",
+        "email": "rachitphoenix29@gmail.com"
+    },
+    "vedant": {
+        "password": "scrypt:32768:8:1$QwjXh93qPKT9VyIp$a0a8be6887493f255e15db44a699c5a129f2f0bcc58cf66141bbbb7c4e10bc19231a8326b48f074c973585ee1ed27891fa0f928817583e61d7b77dc822473363",
+        "email": "vedant.mane@somaiya.edu"
+    },
+    "shlok": {
+        "password": "scrypt:32768:8:1$9dWNW61tTfa2EWbt$db5f01af0aa736bff24ed86cbf5c661c00f40c4a3a9b3b855e414e32784d3c6bf90110e4aeb92a87608590e0e711d4142240734c6879061c5173ef4d113e29bd",
+        "email": "shlok.bhadane@somaiya.edu"
+    },
+    "hello": {
+        "password": "scrypt:32768:8:1$CIu2EXxCwY7VTL90$2d45be3e84572f4827196fe92a1c972b97ae6fbdaa891e5223a09c907ac6ab7b622ff840a34611e6ad65124302ba11349086ebe294d9ab151fbc249b433a3a1b",
+        "email": "hello@gmail.com"
+    },
+    "mridul.bindal": {
+        "password": "scrypt:32768:8:1$52oEduTMJKF9DvcF$4aa4e7332371bdd945475d5bb05b728cb3197f006ae409f3e78ebb34bd99826d0a89fefeb546059d8ae2cd94007d104fde851058a0c74c8ed6edabe6cc5852cf",
+        "email": "smit.zawar@somaiya.edu"
+    }
+}

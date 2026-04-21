@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Crop Prediction System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href='https://fonts.googleapis.com/css?family=Poppins:400,500,600' rel='stylesheet' type='text/css'>
+</head>
+<body class="auth-body">
+    <div class="auth-lang-selector">
+        <div class="language-selector">
+            <button id="langButton" class="btn-lang" onclick="toggleLanguageMenu()">🌐 English</button>
+            <div id="langMenu" class="lang-menu">
+                <a href="#" onclick="changeLanguage('en'); return false;">English</a>
+                <a href="#" onclick="changeLanguage('hi'); return false;">हिंदी</a>
+                <a href="#" onclick="changeLanguage('bn'); return false;">বাংলা</a>
+                <a href="#" onclick="changeLanguage('te'); return false;">తెలుగు</a>
+                <a href="#" onclick="changeLanguage('mr'); return false;">मराठी</a>
+                <a href="#" onclick="changeLanguage('ta'); return false;">தமிழ்</a>
+                <a href="#" onclick="changeLanguage('gu'); return false;">ગુજરાતી</a>
+                <a href="#" onclick="changeLanguage('kn'); return false;">ಕನ್ನಡ</a>
+                <a href="#" onclick="changeLanguage('ml'); return false;">മലയാളം</a>
+                <a href="#" onclick="changeLanguage('pa'); return false;">ਪੰਜਾਬੀ</a>
+                <a href="#" onclick="changeLanguage('or'); return false;">ଓଡ଼ିଆ</a>
+                <a href="#" onclick="changeLanguage('ur'); return false;">اردو</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1 data-translate="login_title">🌾 Crop Prediction System</h1>
+                <p data-translate="login_subtitle">Welcome back! Please login to continue</p>
+            </div>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="flash-message flash-{{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('login') }}" method="POST" class="auth-form">
+                <div class="form-group">
+                    <label for="username" data-translate="username">Username</label>
+                    <input type="text" id="username" name="username" data-translate="username" placeholder="Enter your username" required autofocus>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password" data-translate="password">Password</label>
+                    <input type="password" id="password" name="password" data-translate="password" placeholder="Enter your password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" data-translate="login_button">Login</button>
+            </form>
+
+            <div class="auth-footer">
+                <p><span data-translate="no_account">Don't have an account?</span> <a href="{{ url_for('register') }}" data-translate="register_here">Register here</a></p>
+            </div>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='translations.js') }}"></script>
+    <script>
+        function toggleLanguageMenu() {
+            const menu = document.getElementById('langMenu');
+            menu.classList.toggle('show');
+        }
+        
+        function changeLanguage(lang) {
+            setLanguage(lang);
+            document.getElementById('langMenu').classList.remove('show');
+        }
+        
+        document.addEventListener('click', function(event) {
+            const langSelector = document.querySelector('.language-selector');
+            if (langSelector && !langSelector.contains(event.target)) {
+                document.getElementById('langMenu').classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>
+

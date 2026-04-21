@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crop Prediction - Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link href='https://fonts.googleapis.com/css?family=Poppins:400,500,600' rel='stylesheet' type='text/css'>
+</head>
+<body>
+  <div class="navbar">
+    <div class="nav-container">
+      <h2 data-translate="crop_prediction_system">🌾 Crop Prediction System</h2>
+      <div class="nav-right">
+        <div class="language-selector">
+          <button id="langButton" class="btn-lang" onclick="toggleLanguageMenu()">🌐 English</button>
+          <div id="langMenu" class="lang-menu">
+            <a href="#" onclick="changeLanguage('en'); return false;">English</a>
+            <a href="#" onclick="changeLanguage('hi'); return false;">हिंदी</a>
+            <a href="#" onclick="changeLanguage('bn'); return false;">বাংলা</a>
+            <a href="#" onclick="changeLanguage('te'); return false;">తెలుగు</a>
+            <a href="#" onclick="changeLanguage('mr'); return false;">मराठी</a>
+            <a href="#" onclick="changeLanguage('ta'); return false;">தமிழ்</a>
+            <a href="#" onclick="changeLanguage('gu'); return false;">ગુજરાતી</a>
+            <a href="#" onclick="changeLanguage('kn'); return false;">ಕನ್ನಡ</a>
+            <a href="#" onclick="changeLanguage('ml'); return false;">മലയാളം</a>
+            <a href="#" onclick="changeLanguage('pa'); return false;">ਪੰਜਾਬੀ</a>
+            <a href="#" onclick="changeLanguage('or'); return false;">ଓଡ଼ିଆ</a>
+            <a href="#" onclick="changeLanguage('ur'); return false;">اردو</a>
+          </div>
+        </div>
+        <span class="username-display"><span data-translate="welcome">Welcome</span>, {{ username }}!</span>
+        <a href="{{ url_for('logout') }}" class="btn-logout" data-translate="logout">Logout</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-container">
+    <div class="prediction-card">
+      <div class="card-header">
+        <h1 data-translate="crop_prediction_model">Crop Prediction Model</h1>
+        <p data-translate="enter_parameters">Enter the soil and weather parameters to get crop recommendations</p>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-messages">
+            {% for category, message in messages %}
+              <div class="flash-message flash-{{ category }}">
+                {{ message }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form action="{{ url_for('predict') }}" method="post" class="prediction-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="Nitrogen" data-translate="nitrogen">Nitrogen (N)</label>
+            <input type="number" id="Nitrogen" name="Nitrogen" data-translate="nitrogen" placeholder="Enter Nitrogen value" step="0.01" value="{{ input_values.Nitrogen if input_values else '' }}" required>
+            <small data-translate="soil_nitrogen">Soil nitrogen content</small>
+          </div>
+
+          <div class="form-group">
+            <label for="Phosphorus" data-translate="phosphorus">Phosphorus (P)</label>
+            <input type="number" id="Phosphorus" name="Phosphorus" data-translate="phosphorus" placeholder="Enter Phosphorus value" step="0.01" value="{{ input_values.Phosphorus if input_values else '' }}" required>
+            <small data-translate="soil_phosphorus">Soil phosphorus content</small>
+          </div>
+
+          <div class="form-group">
+            <label for="Potassium" data-translate="potassium">Potassium (K)</label>
+            <input type="number" id="Potassium" name="Potassium" data-translate="potassium" placeholder="Enter Potassium value" step="0.01" value="{{ input_values.Potassium if input_values else '' }}" required>
+            <small data-translate="soil_potassium">Soil potassium content</small>
+          </div>
+
+          <div class="form-group">
+            <label for="temperature" data-translate="temperature">Temperature (°C)</label>
+            <input type="number" id="temperature" name="temperature" data-translate="temperature" placeholder="Enter temperature" step="0.01" value="{{ input_values.temperature if input_values else '' }}" required>
+            <small data-translate="average_temperature">Average temperature</small>
+          </div>
+
+          <div class="form-group">
+            <label for="humidity" data-translate="humidity">Humidity (%)</label>
+            <input type="number" id="humidity" name="humidity" data-translate="humidity" placeholder="Enter humidity percentage" step="0.01" value="{{ input_values.humidity if input_values else '' }}" required>
+            <small data-translate="relative_humidity">Relative humidity</small>
+          </div>
+
+          <div class="form-group">
+            <label for="pH" data-translate="ph_level">pH Level</label>
+            <input type="number" id="pH" name="pH" data-translate="ph_level" placeholder="Enter pH value (0-14)" step="0.01" min="0" max="14" value="{{ input_values.pH if input_values else '' }}" required>
+            <small data-translate="soil_ph_level">Soil pH level</small>
+          </div>
+
+          <div class="form-group form-group-full">
+            <label for="rainfall" data-translate="rainfall">Rainfall (mm)</label>
+            <input type="number" id="rainfall" name="rainfall" data-translate="rainfall" placeholder="Enter rainfall in mm" step="0.01" value="{{ input_values.rainfall if input_values else '' }}" required>
+            <small data-translate="annual_rainfall">Annual rainfall amount</small>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-large" data-translate="predict_crop">🌾 Predict Crop</button>
+      </form>
+
+      {% if crop_details and crop_name %}
+      <!-- Detailed Crop Information Section -->
+      <div class="crop-details-section">
+        <div class="crop-header">
+          <h2>🌾 {{ crop_details.name }}</h2>
+          <span class="crop-category">{{ crop_details.category }}</span>
+        </div>
+        
+        <p class="crop-description" data-original="{{ crop_details.description }}">{{ crop_details.description }}</p>
+
+        <!-- Input Parameters Summary -->
+        {% if input_values %}
+        <div class="input-summary">
+          <h3 data-translate="your_input_parameters">📊 Your Input Parameters</h3>
+          <div class="input-grid">
+            <div class="input-item">
+              <span class="input-label" data-translate="nitrogen">Nitrogen (N):</span>
+              <span class="input-value">{{ input_values.Nitrogen }}</span>
+            </div>
+            <div class="input-item">
+              <span class="input-label" data-translate="phosphorus">Phosphorus (P):</span>
+              <span class="input-value">{{ input_values.Phosphorus }}</span>
+            </div>
+            <div class="input-item">
+              <span class="input-label" data-translate="potassium">Potassium (K):</span>
+              <span class="input-value">{{ input_values.Potassium }}</span>
+            </div>
+            <div class="input-item">
+              <span class="input-label" data-translate="temperature">Temperature:</span>
+              <span class="input-value">{{ input_values.temperature }}°C</span>
+            </div>
+            <div class="input-item">
+              <span class="input-label" data-translate="humidity">Humidity:</span>
+              <span class="input-value">{{ input_values.humidity }}%</span>
+            </div>
+            <div class="input-item">
+              <span class="input-label" data-translate="ph_level">pH Level:</span>
+              <span class="input-value">{{ input_values.pH }}</span>
+            </div>
+            <div class="input-item">
+              <span class="input-label" data-translate="rainfall">Rainfall:</span>
+              <span class="input-value">{{ input_values.rainfall }} mm</span>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Main Details Grid -->
+        <div class="details-grid">
+          <!-- Growing Requirements -->
+          <div class="detail-card">
+            <div class="detail-icon">🌱</div>
+            <h3 data-translate="growing_requirements">Growing Requirements</h3>
+            <div class="detail-content">
+              <div class="detail-item">
+                <strong data-translate="growing_season">Growing Season:</strong>
+                <span data-original="{{ crop_details.growing_season }}">{{ crop_details.growing_season }}</span>
+              </div>
+              <div class="detail-item">
+                <strong data-translate="best_planting_time">Best Planting Time:</strong>
+                <span data-original="{{ crop_details.best_planting_time }}">{{ crop_details.best_planting_time }}</span>
+              </div>
+              <div class="detail-item">
+                <strong data-translate="soil_type">Soil Type:</strong>
+                <span data-original="{{ crop_details.soil_type }}">{{ crop_details.soil_type }}</span>
+              </div>
+              <div class="detail-item">
+                <strong data-translate="soil_ph">Soil pH:</strong>
+                <span data-original="{{ crop_details.soil_ph }}">{{ crop_details.soil_ph }}</span>
+              </div>
+              <div class="detail-item">
+                <strong data-translate="temperature_range">Temperature Range:</strong>
+                <span data-original="{{ crop_details.temperature_range }}">{{ crop_details.temperature_range }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Water & Irrigation -->
+          <div class="detail-card">
+            <div class="detail-icon">💧</div>
+            <h3 data-translate="water_irrigation">Water & Irrigation</h3>
+            <div class="detail-content">
+              <div class="detail-item">
+                <strong data-translate="water_requirement">Water Requirement:</strong>
+                <span data-original="{{ crop_details.water_requirement }}">{{ crop_details.water_requirement }}</span>
+              </div>
+              <div class="detail-item">
+                <strong data-translate="irrigation">Irrigation:</strong>
+                <span data-original="{{ crop_details.irrigation }}">{{ crop_details.irrigation }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fertilizer Information -->
+          <div class="detail-card">
+            <div class="detail-icon">🧪</div>
+            <h3 data-translate="fertilizer_requirements">Fertilizer Requirements</h3>
+            <div class="detail-content">
+              <div class="detail-item">
+                <strong data-translate="npk_ratio">NPK Ratio:</strong>
+                <span data-original="{{ crop_details.fertilizer_npk }}">{{ crop_details.fertilizer_npk }}</span>
+              </div>
+              <div class="detail-item">
+                <strong data-translate="fertilizer_details">Fertilizer Details:</strong>
+                <span data-original="{{ crop_details.fertilizer_details }}">{{ crop_details.fertilizer_details }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Yield & Economics -->
+          <div class="detail-card">
+            <div class="detail-icon">💰</div>
+            <h3 data-translate="yield_market">Yield & Market Information</h3>
+            <div class="detail-content">
+              <div class="detail-item">
+                <strong data-translate="expected_yield">Expected Yield:</strong>
+                <span class="highlight" data-original="{{ crop_details.expected_yield }}">{{ crop_details.expected_yield }}</span>
+              </div>
+              <div class="detail-item">
+                <strong data-translate="market_price">Market Price:</strong>
+                <span class="highlight" data-original="{{ crop_details.market_price }}">{{ crop_details.market_price }}</span>
+              </div>
+              <div class="detail-item">
+                <strong data-translate="seed_requirement">Seed Requirement:</strong>
+                <span data-original="{{ crop_details.seed_requirement }}">{{ crop_details.seed_requirement }}</span>
+              </div>
+              <div class="detail-item">
+                <strong data-translate="harvest_time">Harvest Time:</strong>
+                <span data-original="{{ crop_details.harvest_time }}">{{ crop_details.harvest_time }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Growing Tips -->
+          <div class="detail-card detail-card-full">
+            <div class="detail-icon">💡</div>
+            <h3 data-translate="growing_tips">Growing Tips</h3>
+            <div class="detail-content">
+              <ul class="tips-list">
+                {% for tip in crop_details.growing_tips %}
+                <li data-original="{{ tip }}">{{ tip }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+
+          <!-- Pest & Disease Management -->
+          <div class="detail-card">
+            <div class="detail-icon">🛡️</div>
+            <h3 data-translate="pest_management">Pest Management</h3>
+            <div class="detail-content">
+              <p data-original="{{ crop_details.pest_management }}">{{ crop_details.pest_management }}</p>
+            </div>
+          </div>
+
+          <div class="detail-card">
+            <div class="detail-icon">🌿</div>
+            <h3 data-translate="disease_management">Disease Management</h3>
+            <div class="detail-content">
+              <p data-original="{{ crop_details.disease_management }}">{{ crop_details.disease_management }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% elif prediction_text %}
+      <div class="prediction-result">
+        <h2>{{ prediction_text }}</h2>
+        <p class="error-note">Note: Detailed information for this crop is not available in the database.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='translations.js') }}"></script>
+  <script>
+    function toggleLanguageMenu() {
+      const menu = document.getElementById('langMenu');
+      menu.classList.toggle('show');
+    }
+    
+    function changeLanguage(lang) {
+      setLanguage(lang);
+      document.getElementById('langMenu').classList.remove('show');
+      // Re-translate crop details if they exist
+      setTimeout(() => {
+        translateCropDetails(lang);
+      }, 50);
+    }
+    
+    // Translate crop details when page loads with results
+    if (document.querySelector('.crop-details-section')) {
+      setTimeout(() => {
+        translateCropDetails(getCurrentLanguage());
+      }, 200);
+    }
+    
+    // Close language menu when clicking outside
+    document.addEventListener('click', function(event) {
+      const langSelector = document.querySelector('.language-selector');
+      if (langSelector && !langSelector.contains(event.target)) {
+        document.getElementById('langMenu').classList.remove('show');
+      }
+    });
+  </script>
+</body>
+</html>

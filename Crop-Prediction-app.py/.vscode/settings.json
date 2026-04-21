@@ -1,0 +1,11 @@
+{
+    "python.defaultInterpreterPath": "python",
+    "python.linting.enabled": true,
+    "python.linting.pylintEnabled": false,
+    "python.linting.flake8Enabled": false,
+    "files.associations": {
+        "*.html": "html"
+    },
+    "python.terminal.activateEnvironment": true
+}
+
